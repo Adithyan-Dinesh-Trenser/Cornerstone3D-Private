@@ -67,7 +67,7 @@ if (Object.keys(changedLines).length === 0) {
 let oxlintOutput = '';
 try {
   // Using unix format to get easily parsable file:line:col outputs
-  oxlintOutput = execSync('bunx oxlint --format unix', {
+  oxlintOutput = execSync('yarn oxlint --format unix', {
     stdio: 'pipe',
   }).toString();
 } catch (error) {
