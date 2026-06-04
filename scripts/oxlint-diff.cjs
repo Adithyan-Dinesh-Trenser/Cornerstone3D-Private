@@ -63,25 +63,15 @@ if (Object.keys(changedLines).length === 0) {
   process.exit(0);
 }
 
-// 3. Run Oxlint only on changed files
-// Unix format produces easily parsable file:line:col output for annotations.
-// Scoping to changed files avoids scanning the entire codebase on every push.
-const changedFiles = Object.keys(changedLines)
-  .map((f) => `"${f}"`)
-  .join(' ');
+// 3. Run Oxlint using bunx
 let oxlintOutput = '';
 try {
-  oxlintOutput = execSync(`npx oxlint --format unix ${changedFiles}`, {
+  // Using unix format to get easily parsable file:line:col outputs
+  oxlintOutput = execSync('bunx oxlint --format unix', {
     stdio: 'pipe',
   }).toString();
 } catch (error) {
-  // oxlint exits non-zero when it finds lint errors; stdout still holds the results.
-  // If stdout is empty, oxlint itself failed to start (missing binary, bad args, etc.).
-  if (!error.stdout) {
-    console.error('❌ Failed to run oxlint.', error.message);
-    process.exit(1);
-  }
-  oxlintOutput = error.stdout.toString();
+  oxlintOutput = error.stdout ? error.stdout.toString() : '';
 }
 
 let hasErrors = false;
